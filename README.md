@@ -61,7 +61,9 @@ Der Ablauf umschifft mehrere Wine/Steam-Eigenheiten, die einen FS22-Server unter
 - **Getrennte Login-/Update-Sessions:** verhindert einen reproduzierbaren SteamCMD-Segfault, der sonst den Download abbricht.
 - **Echter Steam-Client statt nur SteamCMD:** FS22 startet das Spiel intern über das `steam://`-Protokoll. Ohne laufenden Steam-Client meldet `SteamAPI_IsSteamRunning()` „nein" und der Start scheitert. Das Script hält daher einen echten, eingeloggten Client im Hintergrund.
 - **Ein einzelnes Xvfb-Display:** alle Wine-Prozesse teilen sich dasselbe virtuelle Display; parallele `xvfb-run`-Instanzen würden sich gegenseitig abschießen.
+- **Sauberes Stop-Handling:** `start.sh` läuft als PID 1 im Container und fängt das Stop-Signal von Wings per `trap` ab, um Webpanel, Steam-Client, Wine und Xvfb gezielt zu beenden. Ohne diesen Trap verwirft der Kernel das Signal (Standardverhalten für PID 1), Wings wartet den Stop-Timeout aus und killt den Container hart – das führte dazu, dass Pterodactyl einen ganz normalen Stop fälschlich als Crash meldete.
 - **Log-Spiegelung:** alte Logs werden weggeräumt, das frische GIANTS-`log_*.txt` wird erkannt und live in die Panel-Konsole getailt.
+- **Leserechte nach der Installation:** SteamCMD läuft während der Installation als root und legt Dateien je nach umask/Depot-Manifest teils nicht-weltlesbar an. Da der Server zur Laufzeit als unprivilegierter `container`-User läuft, quittierte Wine das sonst mit `wine: failed to open "./dedicatedServer.exe"` – der Container starb daraufhin sofort, was Pterodactyl fälschlich als Crash meldete. Das Install-Script setzt daher am Ende `chmod -R a+rX` auf das Serververzeichnis.
 
 ## Bekannte Einschränkungen
 
