@@ -131,6 +131,16 @@
             "field_type": "text"
         },
         {
+            "name": "AUTO_UPDATE",
+            "description": "Deaktiviert den eingebauten SteamCMD-Auto-Update-Schritt des wine-Images beim Container-Start. Der laeuft sonst bei JEDEM Start erneut (ohne @sSteamCmdForcePlatformType windows, daher 'Invalid platform' im Log) und wuerde bei Erfolg SteamCMDs Konto-/Bibliotheks-Buchhaltung neu anlegen - genau das, was das Install-Script bewusst entfernt, um zu verhindern, dass der spaeter geloggte echte Steam-Client den windows-Depot (dedicatedServer.exe) als nicht mehr benoetigt loescht. Das Install-Script laedt die Dateien bereits korrekt herunter, ein erneutes Update bei jedem Start ist nicht noetig.",
+            "env_variable": "AUTO_UPDATE",
+            "default_value": "0",
+            "user_viewable": false,
+            "user_editable": false,
+            "rules": "required|string|in:0",
+            "field_type": "text"
+        },
+        {
             "name": "Server Name",
             "description": "Name des Servers, wird beim direkten Start an FarmingSimulator2022Game.exe uebergeben (-name).",
             "env_variable": "SERVER_NAME",
